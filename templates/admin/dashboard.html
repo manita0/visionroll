@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'admin/navbar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Admin Dashboard</h1>
+        </div>
+
+        <!-- stats-Cards -->
+        <div class="stats-grid">
+            <div class="stat-card student">
+                <div class="stat-header">
+                    <div class="stat-title">Total Students</div>
+                    <div class="stat-icon">
+                       <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ user_counts.students }}</div>
+            </div>
+
+            <div class="stat-card teacher">
+                <div class="stat-header">
+                    <div class="stat-title">Total Teachers</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-person-chalkboard"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ user_counts.teachers }}</div>
+            </div>
+
+            <div class="stat-card today">
+                <div class="stat-header">
+                    <div class="stat-title">Today's Attendance</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="todayAttendance">-</div>
+            </div>
+        </div>
+
+        <!-- Content Sections -->
+        <div class="content-grid">
+            <!-- User Management -->
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="card-title">
+                        <h2>User Management</h2>
+                        <p>Manage students, teachers and other admins</p>
+                    </div>
+                </div>
+
+                <div class="user-stats">
+                    <div class="user-stat">
+                        <span class="user-stat-label">Students:</span>
+                        <span class="user-stat-value">{{ user_counts.students }}</span>
+                    </div>
+                    <div class="user-stat">
+                        <span class="user-stat-label">Teachers:</span>
+                        <span class="user-stat-value">{{ user_counts.teachers }}</span>
+                    </div>
+                    <div class="user-stat">
+                        <span class="user-stat-label">Admins:</span>
+                        <span class="user-stat-value">{{ user_counts.admins }}</span>
+                    </div>
+                </div>
+
+                <button class="manage-btn" onclick="window.location.href='{{ url_for("manage_users") }}'">Manage Users</button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="card-title">
+                        <h2>Quick Actions</h2>
+                        <p>Common admin tasks</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 16px;">
+                    <button class="manage-btn" onclick="window.location.href='{{ url_for("manage_classes") }}'">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        Manage Classes
+                    </button>
+                    <button class="manage-btn" onclick="window.location.href='{{ url_for("admin_view_attendance") }}'">
+                        <i class="fa-solid fa-eye"></i>
+                        View All Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('nav-home').classList.add('active');
+            
+            fetch('/admin/get-today-attendance')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('todayAttendance').textContent = data.percentage + '%';
+                    } else {
+                        document.getElementById('todayAttendance').textContent = '0%';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('todayAttendance').textContent = '0%';
+                });
+        });
+    </script>
+</body>
+</html>

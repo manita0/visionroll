@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Attendance - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'teacher/tec_navbar.html' %}
+
+    <div class="main-content">
+        <div class="header">
+            <h1><i class="fa-solid fa-eye"></i> View Attendance</h1>
+            <p>Attendance records for your classes</p>
+        </div>
+
+        <div class="filter-section">
+            <select class="class-filter" id="classFilter">
+                <option value="">All Classes</option>
+                {% for class in teacher_classes %}
+                <option value="{{ class.id }}">Class {{ class.class_level }} - {{ class.subject_name }} ({{ class.section }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="attendance-records">
+            <div class="records-header">
+                <h3>Attendance Sessions</h3>
+            </div>
+            
+            <div id="sessionsList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="detailsModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Session Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="sessionDetails"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/viewAttendance.js') }}"></script>
+    <script>
+        document.getElementById('nav-attendance').classList.add('active');
+    </script>
+</body>
+</html>

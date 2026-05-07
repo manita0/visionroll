@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student Faces - VisionRoll</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'admin/navbar.html' %}
+    
+    <div class="main-content">
+        <div class="content-header">
+            <h1><i class="fas fa-camera"></i> Register Student Faces</h1>
+        </div>
+
+        <div class="face-registration-container">
+            <div class="student-selector">
+                <label for="studentSearch">Select Student:</label>
+                <div style="position:relative; width:350px;">
+                    <input type="text" id="studentSearch" class="form-input" placeholder="Search by name or username..." autocomplete="off"
+                        style="width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+                    <div id="studentDropdown" style="display:none; position:absolute; top:100%; left:0; right:0; max-height:220px; overflow-y:auto; background:#fff; border:1px solid #ccc; border-radius:0 0 6px 6px; z-index:1000; box-shadow:0 4px 8px rgba(0,0,0,0.1);">
+                        {% for student in students %}
+                        <div class="student-option" 
+                            data-id="{{ student.id }}"
+                            data-name="{{ student.full_name }}"
+                            data-username="{{ student.username }}"
+                            data-has-face="{{ student.has_face }}"
+                            style="padding:8px 12px; cursor:pointer; font-size:14px; border-bottom:1px solid #f0f0f0;"
+                            onmouseover="this.style.background='#f0f4ff'"
+                            onmouseout="this.style.background='#fff'">
+                            {{ student.full_name }} <small style="color:#888;">({{ student.username }}){% if student.has_face %} ✏{% endif %}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button id="deleteFaceBtn" class="btn btn-danger" style="display:none; margin-top:10px;">
+                    <i class="fas fa-trash"></i> Delete Registered Face
+                </button>
+            </div>
+
+            <div class="camera-section">
+                <video id="video" autoplay></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+                
+                <div class="capture-info">
+                    <p>Captured: <span id="captureCount">0</span> / 30 images</p>
+                    <div class="progress-bar">
+                        <div id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="camera-controls">
+                    <button id="startCamera" class="btn btn-primary">
+                        <i class="fas fa-video"></i> Start Camera
+                    </button>
+                    <button id="captureBtn" class="btn btn-success" disabled>
+                        <i class="fas fa-camera"></i> Capture
+                    </button>
+                    <button id="trainBtn" class="btn btn-warning" disabled>
+                        <i class="fas fa-brain"></i> Train Model
+                    </button>
+                    <button id="stopCamera" class="btn btn-danger" disabled>
+                        <i class="fas fa-stop"></i> Stop Camera
+                    </button>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3>Captured Images</h3>
+                <div id="previewGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/registerFaces.js') }}"></script>
+    <script>
+        document.getElementById('nav-faces').classList.add('active');
+    </script>
+</body>
+</html>

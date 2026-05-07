@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'student/std_navbar.html' %}
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Student Dashboard</h1>
+            <p>Welcome back, {{ current_user.full_name if current_user else 'Student' }}!</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card classes">
+                <div class="stat-header">
+                    <div class="stat-title">Enrolled Classes</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="totalClasses">0</div>
+            </div>
+
+            <div class="stat-card attendance">
+                <div class="stat-header">
+                    <div class="stat-title">Attendance Rate</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="attendanceRate">0%</div>
+            </div>
+
+            <div class="stat-card present">
+                <div class="stat-header">
+                    <div class="stat-title">Total Present</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="totalPresent">0</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div class="card-title">
+                        <h2>Recent Attendance</h2>
+                        <p>Your latest attendance records</p>
+                    </div>
+                </div>
+
+                <div id="recentAttendance"></div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <div class="card-title">
+                        <h2>My Classes</h2>
+                        <p>Attendance by class</p>
+                    </div>
+                </div>
+
+                <div id="classList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/studentDashboard.js') }}"></script>
+    <script>
+        document.getElementById('nav-home').classList.add('active');
+    </script>
+</body>
+</html>

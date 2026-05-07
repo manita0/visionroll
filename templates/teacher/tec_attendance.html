@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Attendance - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'teacher/tec_navbar.html' %}
+
+    <div class="main-content">
+        <div class="header">
+            <h1><i class="fa-solid fa-camera"></i> Take Attendance</h1>
+            <p>Use face recognition to mark student attendance</p>
+        </div>
+
+        <div class="attendance-container">
+            <div class="class-selector">
+                <label for="classSelect">Select Class:</label>
+                <select id="classSelect">
+                    <option value="">-- Select Class --</option>
+                    {% for class in teacher_classes %}
+                    <option value="{{ class.id }}" data-students="{{ class.student_count }}">
+                        Class {{ class.class_level }} - {{ class.subject_name }} ({{ class.section }}) - {{ class.student_count }} students
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="camera-section">
+                <video id="video" autoplay></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+                
+                <div class="recognition-status">
+                    <p id="statusText">Select a class and start camera</p>
+                </div>
+
+                <div class="camera-controls">
+                    <button id="startBtn" class="btn btn-primary" disabled>
+                        <i class="fas fa-video"></i> Start Attendance
+                    </button>
+                    <button id="stopBtn" class="btn btn-danger" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                    <button id="saveBtn" class="btn btn-success" disabled>
+                        <i class="fas fa-save"></i> Save Attendance
+                    </button>
+                </div>
+            </div>
+
+            <div class="attendance-list">
+                <h3>Attendance Status</h3>
+                <div id="studentList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/takeAttendance.js') }}"></script>
+    <script>
+        document.getElementById('nav-take-attendance').classList.add('active');
+    </script>
+</body>
+</html>

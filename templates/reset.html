@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Password</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Reset Password</h1>
+
+    <div class="message" id="message"></div>
+
+    <form onsubmit="handleReset(event)">
+      <div class="form-group">
+        <label>Username or Email</label>
+        <input type="text" id="identifier" class="form-input" required>
+        <div class="error-message" id="identifierError">Invalid username or email</div>
+      </div>
+
+      <div class="form-group">
+        <label>New Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="newPassword" class="form-input password-input" required>
+          <i class="fa-solid fa-eye password-toggle-icon" onclick="toggleNewPassword()"></i>
+        </div>
+        <div class="error-message" id="passwordError">Password must be more than 8 chars, include upper, lower, number</div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="confirmPassword" class="form-input password-input" required>
+          <i class="fa-solid fa-eye password-toggle-icon" onclick="toggleConfirmPassword()"></i>
+        </div>
+        <div class="error-message" id="confirmError">Passwords do not match</div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="reset-btn">Reset Password</button>
+
+      <p class="help-text">
+        Remember your password? <a href="{{ url_for('login') }}">Sign in</a>
+      </p>
+    </form>
+  </div>
+  <script src="{{ url_for('static', filename='js/reset.js') }}"></script>
+</body>
+</html>

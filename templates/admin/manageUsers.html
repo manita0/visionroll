@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'admin/navbar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <h1>User Management</h1>
+            </div>
+            <button class="add-user-btn" onclick="addUser()">
+                <i class="fa-solid fa-user-plus"></i>
+                Add User
+            </button>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="search-filter-section">
+            <div class="search-filter-row">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="search-input" placeholder="Search users..." id="searchInput" oninput="filterUsers()">
+                </div>
+                <select class="role-filter" id="roleFilter" onchange="filterUsers()">
+                    <option value="all">All Roles</option>
+                    <option value="admin">Admin</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="student">Student</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('all')">
+                    All Users ({{ users|length }})
+                </button>
+                <button class="tab" onclick="switchTab('students')">
+                    Students ({{ users|selectattr('role', 'equalto', 'student')|list|length }})
+                </button>
+                <button class="tab" onclick="switchTab('teachers')">
+                    Teachers ({{ users|selectattr('role', 'equalto', 'teacher')|list|length }})
+                </button>
+                <button class="tab" onclick="switchTab('admins')">
+                    Admins ({{ (users|selectattr('role', 'equalto', 'admin')|list|length) + (users|selectattr('role', 'equalto', 'superadmin')|list|length) }})
+                </button>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="users-section">
+            <div class="section-header">
+                <div class="section-title">All Users</div>
+                <div class="section-subtitle" id="userCount">{{ users|length }} users found</div>
+            </div>
+
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    {% for user in users %}
+                    <tr data-role="{{ user.role }}">
+                        <td class="user-name">{{ user.full_name }}</td>
+                        <td class="user-username">{{ user.username }}</td>
+                        <td class="user-email">{{ user.email }}</td>
+                        <td><span class="role-badge {{ user.role }}">{{ user.role.title() }}</span></td>
+                        <td>
+                            <div class="actions">
+                                {% if user.role != 'superadmin' %}
+                                <button class="action-btn edit" data-user-id="{{ user.id }}" data-full-name="{{ user.full_name }}" data-username="{{ user.username }}" data-email="{{ user.email }}" data-role="{{ user.role }}">
+                                    <i class="fa-solid fa-pencil"></i>
+                                </button>
+                                {% if user.id != current_user.id %}
+                                <button class="action-btn delete" data-user-id="{{ user.id }}" data-full-name="{{ user.full_name }}">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                {% endif %}
+                                {% endif %}
+                                <button class="action-btn password" data-user-id="{{ user.id }}" data-full-name="{{ user.full_name }}">
+                                    <i class="fa-solid fa-key"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal-overlay" id="modalOverlay" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New User</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" placeholder="Enter full name" name="fullName" required>
+                        <div class="error-message" id="fullNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-input" placeholder="Enter username" name="username" required>
+                        <div class="error-message" id="usernameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" placeholder="Enter email" name="email" required>
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" name="role" required>
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" class="form-input password-input" placeholder="Enter password" name="password" id="addPasswordField" required>
+                            <i class="fa-solid fa-eye password-toggle-icon" onclick="toggleAddPassword()"></i>
+                        </div>
+                        <div class="error-message" id="passwordError"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-create" onclick="document.getElementById('addUserForm').requestSubmit()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="edit-modal-overlay" id="editModalOverlay" style="display: none;">
+        <div class="edit-modal">
+            <div class="edit-modal-header">
+                <h2 class="edit-modal-title">Edit User</h2>
+                <button class="edit-close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="edit-modal-body">
+                <form id="editUserForm" onsubmit="handleEditSubmit(event)">
+                    <div class="edit-form-group">
+                        <label class="edit-form-label">Full Name</label>
+                        <input type="text" class="edit-form-input" placeholder="Enter full name" name="fullName" id="editFullName" required>
+                        <div class="edit-error-message" id="fullNameEditError"></div>
+                    </div>
+                    <div class="edit-form-group">
+                        <label class="edit-form-label">Username</label>
+                        <input type="text" class="edit-form-input" placeholder="Enter username" name="username" id="editUsername" required>
+                        <div class="edit-error-message" id="usernameEditError"></div>
+                    </div>
+                    <div class="edit-form-group">
+                        <label class="edit-form-label">Email</label>
+                        <input type="email" class="edit-form-input" placeholder="Enter email" name="email" id="editEmail" required>
+                        <div class="edit-error-message" id="emailEditError"></div>
+                    </div>
+                    <div class="edit-form-group">
+                        <label class="edit-form-label">Role</label>
+                        <select class="edit-form-select" name="role" id="editRole" required>
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                </form>
+            </div>
+            <div class="edit-modal-footer">
+                <button class="edit-btn edit-btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button class="edit-btn edit-btn-update" onclick="document.getElementById('editUserForm').requestSubmit()">Update User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-overlay" id="passwordModalOverlay" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Change Password</h2>
+                <button class="close-btn" onclick="closePasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" onsubmit="handlePasswordSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" class="form-input password-input" placeholder="Enter new password" name="newPassword" id="newPassword" required>
+                            <i class="fa-solid fa-eye password-toggle-icon" onclick="toggleNewPassword()"></i>
+                        </div>
+                        <div class="error-message" id="newPasswordError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" class="form-input password-input" placeholder="Confirm new password" name="confirmPassword" id="confirmPassword" required>
+                            <i class="fa-solid fa-eye password-toggle-icon" onclick="toggleConfirmPassword()"></i>
+                        </div>
+                        <div class="error-message" id="confirmPasswordError"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closePasswordModal()">Cancel</button>
+                <button class="btn btn-create" onclick="document.getElementById('changePasswordForm').requestSubmit()">Change Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/manageUsers.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/editUsers.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/changePassword.js') }}"></script>
+</body>
+</html>

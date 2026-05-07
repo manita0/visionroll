@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Classes - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'admin/navbar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>Classes</h1>
+                </div>
+            </div>
+            <button class="add-class-btn" onclick="addClass()">
+                <i class="fas fa-plus"></i>
+                Add Class
+            </button>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" placeholder="Search classes..." oninput="filterClasses()">
+            </div>
+        </div>
+
+        <!-- Classes Grid -->
+        <div class="classes-grid" id="classesGrid">
+            {% for class in classes %}
+            <div class="class-card">
+                <div class="class-header">
+                    <div class="class-info">
+                        <h3>Class {{ class.class_level }} - {{ class.subject_name }}</h3>
+                        <p class="class-section">Section {{ class.section }}</p>
+                    </div>
+                    <div class="student-count">{{ class.student_count }} students</div>
+                </div>
+                <div class="class-details">
+                    <div class="detail-item">
+                        <i class="fas fa-user"></i>
+                        <span>Teacher: {{ class.teacher_name or 'Not Assigned' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Schedule: {{ class.schedule or 'Not Set' }}</span>
+                    </div>
+                </div>
+                <div class="class-actions">
+                    <button class="action-btn edit" data-class-id="{{ class.id }}">
+                        <i class="fas fa-edit"></i>
+                        Edit
+                    </button>
+                    <button class="action-btn delete" data-class-id="{{ class.id }}" data-class-name="{{ class.subject_name }}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Add Class Modal -->
+    <div class="modal-overlay" id="modalOverlay" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Class</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addClassForm" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label">Subject Name</label>
+                        <select class="form-select" name="subjectName" required>
+                            <option value="">Select Subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="English">English</option>
+                            <option value="Science">Science</option>
+                            <option value="Social Studies">Social Studies</option>
+                            <option value="Nepali">Nepali</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Economics">Economics</option>
+                            <option value="Account">Account</option>
+                        </select>
+                        <div class="error-message" id="subjectNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Class Level</label>
+                        <select class="form-select" name="classLevel" required>
+                            <option value="">Select Class</option>
+                            <option value="1">Class 1</option>
+                            <option value="2">Class 2</option>
+                            <option value="3">Class 3</option>
+                            <option value="4">Class 4</option>
+                            <option value="5">Class 5</option>
+                            <option value="6">Class 6</option>
+                            <option value="7">Class 7</option>
+                            <option value="8">Class 8</option>
+                            <option value="9">Class 9</option>
+                            <option value="10">Class 10</option>
+                        </select>
+                        <div class="error-message" id="classLevelError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Section</label>
+                        <input type="text" class="form-input" placeholder="Enter section (e.g., A, B, C)" name="section" required>
+                        <div class="error-message" id="sectionError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teacher</label>
+                        <select class="form-select" name="teacherId" required>
+                            <option value="">Select Teacher</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="error-message" id="teacherError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Schedule</label>
+                        <input type="text" class="form-input" placeholder="e.g., Mon, Wed, Fri - 10:00 AM" name="schedule" required>
+                        <div class="error-message" id="scheduleError"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-create" onclick="document.getElementById('addClassForm').requestSubmit()">Create Class</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Class Modal -->
+    <div class="modal-overlay" id="editModalOverlay" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Class</h2>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editClassForm" onsubmit="handleEditSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label">Subject Name</label>
+                        <select class="form-select" name="subjectName" id="editSubjectName" required>
+                            <option value="">Select Subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="English">English</option>
+                            <option value="Science">Science</option>
+                            <option value="Social Studies">Social Studies</option>
+                            <option value="Nepali">Nepali</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Economics">Economics</option>
+                            <option value="Economics">Account</option>
+                        </select>
+                        <div class="error-message" id="editSubjectNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Class Level</label>
+                        <select class="form-select" name="classLevel" id="editClassLevel" required>
+                            <option value="">Select Class</option>
+                            <option value="1">Class 1</option>
+                            <option value="2">Class 2</option>
+                            <option value="3">Class 3</option>
+                            <option value="4">Class 4</option>
+                            <option value="5">Class 5</option>
+                            <option value="6">Class 6</option>
+                            <option value="7">Class 7</option>
+                            <option value="8">Class 8</option>
+                            <option value="9">Class 9</option>
+                            <option value="10">Class 10</option>
+                        </select>
+                        <div class="error-message" id="editClassLevelError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Section</label>
+                        <input type="text" class="form-input" name="section" id="editSection" required>
+                        <div class="error-message" id="editSectionError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teacher</label>
+                        <select class="form-select" name="teacherId" id="editTeacherId" required>
+                            <option value="">Select Teacher</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="error-message" id="editTeacherError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Schedule</label>
+                        <input type="text" class="form-input" name="schedule" id="editSchedule" required>
+                        <div class="error-message" id="editScheduleError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Students</label>
+                        <input type="text" id="studentSearchBox" class="form-input" placeholder="Search students by name or username..." oninput="filterStudentList()" style="margin-bottom:8px;">
+                        <div class="students-list" id="studentsCheckboxList">
+                            {% for student in students %}
+                            <label class="student-checkbox" data-name="{{ student.full_name | lower }}" data-username="{{ student.username | lower }}">
+                                <input type="checkbox" name="students" value="{{ student.id }}">
+                                <span>{{ student.full_name }} <small style="color:#888;">({{ student.username }})</small></span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="error-message" id="editSubjectNameError"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-create" onclick="document.getElementById('editClassForm').requestSubmit()">Update Class</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/manageClasses.js') }}"></script>
+</body>
+</html>

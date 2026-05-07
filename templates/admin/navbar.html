@@ -1,0 +1,59 @@
+<!-- Sidebar -->
+<div class="sidebar">
+    <!-- logo here -->
+    <div class="logo-section">
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="logo-text">VisionRoll</div>
+        </a>
+    </div>
+
+    <!-- nav bar starts -->
+    <nav class="nav-menu">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item" id="nav-home">
+           <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('manage_users') }}" class="nav-item" id="nav-users">
+            <i class="fa-solid fa-users"></i>
+            <span>Manage Users</span>
+        </a>
+        <a href="{{ url_for('manage_classes') }}" class="nav-item" id="nav-classes">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <span>Manage Classes</span>
+        </a>
+        <a href="{{ url_for('register_faces') }}" class="nav-item" id="nav-faces">
+            <i class="fa-solid fa-face-smile"></i>
+            <span>Register Faces</span>
+        </a>
+        <a href="{{ url_for('admin_view_attendance') }}" class="nav-item" id="nav-attendance">
+            <i class="fa-solid fa-clipboard-user"></i>
+            <span>View Attendance</span>
+        </a>
+    </nav>
+
+    <!-- user profile and log out button starts -->
+    <div class="user-section">
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fa-regular fa-user"></i>
+            </div>
+            <div class="user-details">
+                <div class="user-name">{{ current_user.username if current_user else 'Admin' }}</div>
+                <div class="user-role">{{ current_user.role.title() if current_user else 'Admin' }}</div>
+            </div>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()">
+           <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            Logout
+        </button>
+    </div>
+</div>
+
+<script>
+function handleLogout() {
+    window.location.href = '/logout';
+}
+</script>

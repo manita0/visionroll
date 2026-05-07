@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Classes - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'student/std_navbar.html' %}
+
+    <div class="main-content">
+        <div class="header">
+            <h1><i class="fa-solid fa-book"></i> My Classes</h1>
+            <p>Classes you are enrolled in</p>
+        </div>
+
+        <div class="classes-grid" id="classesGrid"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/studentClasses.js') }}"></script>
+    <script>
+        document.getElementById('nav-classes').classList.add('active');
+    </script>
+</body>
+</html>

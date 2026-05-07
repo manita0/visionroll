@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fontawesome/css/all.min.css') }}">
+</head>
+<body>
+    {% include 'teacher/tec_navbar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Teacher Dashboard</h1>
+            <p>Welcome back, {{ current_user.full_name if current_user else 'Teacher' }}!</p>
+        </div>
+
+        <!-- Simple Stats -->
+        <div class="stats-grid">
+            <div class="stat-card classes">
+                <div class="stat-header">
+                    <div class="stat-title">My Classes</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ teacher_stats.total_classes or 0 }}</div>
+            </div>
+
+            <div class="stat-card students">
+                <div class="stat-header">
+                    <div class="stat-title">My Students</div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ teacher_stats.total_students or 0 }}</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- My Classes -->
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div class="card-title">
+                        <h2>My Classes</h2>
+                        <p>Classes assigned to you</p>
+                    </div>
+                </div>
+
+                <div class="classes-list">
+                    {% if teacher_classes %}
+                        {% for class in teacher_classes %}
+                        <div class="class-item">
+                            <div class="class-info">
+                                <h4>Class {{ class.class_level }} - {{ class.subject_name }}</h4>
+                                <p>Section {{ class.section }} • {{ class.student_count }} students</p>
+                            </div>
+                            <div class="class-schedule">
+                                <span>{{ class.schedule or 'No schedule set' }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-classes">
+                            <p>No classes assigned yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="card-title">
+                        <h2>Quick Actions</h2>
+                        <p>Common tasks</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="{{ url_for('teacher_attendance') }}" class="action-button attendance">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Take Attendance</span>
+                    </a>
+                    <a href="{{ url_for('teacher_view_attendance') }}" class="action-button classes">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>View Attendance</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('nav-home').classList.add('active');
+        });
+    </script>
+</body>
+</html>

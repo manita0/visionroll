@@ -1,0 +1,157 @@
+body {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  background: #fff;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  max-width: 350px;
+  width: 100%;
+}
+
+h1 {
+  text-align: left;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #4c5fd5;
+  margin-bottom: 40px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  color: #596679;
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.form-input {
+    width: 100%;
+    max-width: 320px;
+    border: 2px solid #e2e8f0;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background: #f7fafc;
+    box-sizing: border-box;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #4c5fd5;
+    background: white;
+}
+
+.form-input.error {
+  border-color: #e53e3e;
+}
+
+.error-message {
+  color: #e53e3e;
+  font-size: 0.85rem;
+  display: none;
+  margin-top: 4px;
+}
+
+.error-message.show {
+  display: block;
+}
+
+.message {
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.message.success {
+  color: #22c55e;
+}
+
+.message.error {
+  color: #e53e3e;
+}
+
+.reset-btn {
+  width: 100%;
+  max-width: 320px;
+  padding: 13px;
+  background: #4c5fd5;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reset-btn:hover {
+  background: #3d4db8;
+}
+
+.reset-btn:disabled {
+  background: #cbd5e0;
+  cursor: not-allowed;
+}
+
+.help-text {
+  text-align: left;
+  font-size: 0.85rem;
+  margin-top: 10px;
+}
+
+.help-text a {
+  color: #4c5fd5;
+  text-decoration: none;
+}
+
+.help-text a:hover {
+  text-decoration: underline;
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+
+.password-input {
+  width: 100%;
+  border: 2px solid #e2e8f0;
+  padding: 10px 40px 10px 10px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  background: #f7fafc;
+  box-sizing: border-box;
+}
+
+.password-input:focus {
+  outline: none;
+  border-color: #4c5fd5;
+  background: white;
+}
+
+.password-toggle-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #718096;
+  cursor: pointer;
+  font-size: 16px;
+  transition: color 0.2s;
+}
+
+.password-toggle-icon:hover {
+  color: #4c5fd5;
+}
